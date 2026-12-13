@@ -53,7 +53,7 @@ public class CameraController : MonoBehaviour
     private void Update()
     {
         FollowCar();
-        //LookAround();
+        LookAround();
     }
 
     private void OnDisable()
@@ -64,22 +64,22 @@ public class CameraController : MonoBehaviour
         _look.action.Disable();
     }
 
-    private void FollowCar()
-    {
-        transform.position = _followPosition.position;
-        transform.LookAt(_carTransform);
-    }
+    private void FollowCar() => transform.position = _followPosition.position;
 
     private void ViewCaptured(InputAction.CallbackContext obj) => _mouseInput = obj.ReadValue<Vector2>();
 
     private void LookAround()
     {
-        float mouseX = _mouseInput.x * Time.deltaTime * _sensHor;
+        if (_mouseInput == Vector2.zero)
+        {
+            transform.LookAt(_carTransform);
+            return;
+        }
 
+        float mouseX = _mouseInput.x * Time.deltaTime * _sensHor;
         _yaw += mouseX;
 
         float mouseY = -_mouseInput.y * Time.deltaTime * _sensVer;
-
         _pitch += mouseY;
 
         transform.rotation = Quaternion.Euler(_carTransform.eulerAngles.x + _pitch, _carTransform.eulerAngles.y + _yaw, 0f);
