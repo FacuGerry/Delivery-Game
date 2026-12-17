@@ -16,6 +16,6 @@ MonoBehaviour:
   _walkSpeed: 10
   _sprintSpeed: 20
   _jumpForce: 12
-  _risingMultiplier: 2.5
-  _fallMultiplier: 15
-  _lowJumpMultiplier: 3
+  _risingMultiplier: 1.5
+  _fallMultiplier: 14
+  _lowJumpMultiplier: 2

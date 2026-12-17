@@ -151,12 +151,12 @@ public class HumanController : MonoBehaviour
     {
         if (_rb.linearVelocity.y < 0)
         {
-            _rb.linearVelocity += Vector3.up * (Physics.gravity.y * (_data.FallMultiplier - 1) * Time.fixedDeltaTime);
+            _rb.linearVelocity += Vector3.up * (Physics.gravity.y * _data.FallMultiplier * Time.fixedDeltaTime);
         }
         else if (_rb.linearVelocity.y > 0)
         {
             float multiplier = _jumpHeld ? _data.RisingMultiplier : _data.LowJumpMultiplier;
-            _rb.linearVelocity += Vector3.up * (Physics.gravity.y * (multiplier - 1) * Time.fixedDeltaTime);
+            _rb.linearVelocity += Vector3.up * (Physics.gravity.y * multiplier * Time.fixedDeltaTime);
         }
     }
 }
