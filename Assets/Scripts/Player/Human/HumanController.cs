@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
-public class PlayerController : MonoBehaviour
+public class HumanController : MonoBehaviour
 {
     [Header("Input")]
     [SerializeField] private InputActionReference _walk;
