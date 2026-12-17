@@ -1,17 +1,14 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Windows;
 
 [RequireComponent(typeof(Rigidbody))]
 public class HumanController : MonoBehaviour
 {
-    [Header("Input")]
-    [SerializeField] private InputActionReference _walk;
-    [SerializeField] private InputActionReference _jump;
-    [SerializeField] private InputActionReference _sprint;
-
     [Header("Data")]
     [SerializeField] private HumanDataSO _data;
+    [SerializeField] private float _rotationSpeed = 15f;
 
     [Header("References")]
     [SerializeField] private CheckCollisionWithFloor _checkColl;
@@ -21,88 +18,124 @@ public class HumanController : MonoBehaviour
     private Vector2 _walkInput;
     private bool _wantsSprint;
     private bool _wantsJump;
-    public bool _jumpHeld = false;
+    private bool _jumpHeld = false;
     private bool _canJump = false;
+
+    private InputManager _inputMng;
+
+    private Vector3 _movingDirection;
 
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
     }
 
+    private void Start()
+    {
+        if (ServiceProvider.Instance)
+        {
+            _inputMng = ServiceProvider.Instance.InputManager;
+            CaptureInput(true);
+        }
+    }
+
+    private void OnEnable()
+    {
+        _checkColl.OnGroundedUpdated += UpdateJump;
+    }
+
     private void FixedUpdate()
     {
+        CheckRotation();
         MovePlayer();
         Jump();
         CalculateJumpMultiplier();
     }
 
-    private void OnEnable()
-    {
-        _walk.action.Enable();
-        _walk.action.started += CaptureWalk;
-        _walk.action.performed += CaptureWalk;
-        _walk.action.canceled += CaptureWalk;
-
-        _jump.action.Enable();
-        _jump.action.started += CaptureJump;
-        _jump.action.canceled += CaptureJumpCanceled;
-
-        _sprint.action.Enable();
-        _sprint.action.started += CaptureSprint;
-        _sprint.action.canceled += CaptureSprintCanceled;
-
-        _checkColl.OnGroundedUpdated += UpdateJump;
-    }
-
-
     private void OnDisable()
     {
-        _walk.action.started -= CaptureWalk;
-        _walk.action.performed -= CaptureWalk;
-        _walk.action.canceled -= CaptureWalk;
-        _walk.action.Disable();
-
-        _jump.action.started -= CaptureJump;
-        _jump.action.canceled -= CaptureJumpCanceled;
-        _jump.action.Disable();
-
-        _sprint.action.started -= CaptureSprint;
-        _sprint.action.canceled -= CaptureSprintCanceled;
-        _sprint.action.Disable();
-
+        CaptureInput(false);
         _checkColl.OnGroundedUpdated -= UpdateJump;
     }
 
     // CAPTURE INPUT --------------------
-    private void CaptureWalk(InputAction.CallbackContext context) => _walkInput = context.ReadValue<Vector2>();
 
-    private void CaptureJump(InputAction.CallbackContext context)
+    private void CaptureInput(bool isEnabling)
+    {
+        if (!_inputMng)
+            return;
+
+        if (isEnabling)
+        {
+            _inputMng.OnMove += CaptureWalk;
+            _inputMng.OnJump += CaptureJump;
+            _inputMng.OnJumpEnd += CaptureJumpCanceled;
+            _inputMng.OnSprint += CaptureSprint;
+            _inputMng.OnSprintEnd += CaptureSprintCanceled;
+
+            return;
+        }
+
+        _inputMng.OnMove -= CaptureWalk;
+        _inputMng.OnJump -= CaptureJump;
+        _inputMng.OnJumpEnd -= CaptureJumpCanceled;
+        _inputMng.OnSprint -= CaptureSprint;
+        _inputMng.OnSprintEnd -= CaptureSprintCanceled;
+    }
+
+    private void CaptureWalk(Vector2 movement)
+    {
+        _walkInput = movement;
+    }
+
+    private void CaptureJump(float jump)
     {
         _wantsJump = true;
         _jumpHeld = true;
     }
 
-    private void CaptureJumpCanceled(InputAction.CallbackContext context)
+    private void CaptureJumpCanceled(float jump)
     {
         _wantsJump = false;
-        _jumpHeld = true;
+        _jumpHeld = false;
     }
 
-    private void CaptureSprint(InputAction.CallbackContext context) => _wantsSprint = true;
+    private void CaptureSprint(float sprint) => _wantsSprint = true;
 
-    private void CaptureSprintCanceled(InputAction.CallbackContext context) => _wantsSprint = false;
+    private void CaptureSprintCanceled(float sprint) => _wantsSprint = false;
 
     // MOVEMENT --------------------
-    private Vector3 CalculateDirection()
-    {
-        Vector3 direction = (transform.forward * _walkInput.y + transform.right * _walkInput.x).normalized;
-        return direction;
-    }
-
     private void MovePlayer()
     {
+        if (_walkInput.sqrMagnitude < 0.01f)
+        {
+            _rb.linearVelocity = new Vector3(0f, _rb.linearVelocity.y, 0f);
+            return;
+        }
+
         float speed = _wantsSprint ? _data.SprintSpeed : _data.WalkSpeed;
-        _rb.AddForce(CalculateDirection() * speed, ForceMode.Force);
+        Vector3 targetVelocity = _movingDirection * speed;
+        _rb.linearVelocity = new Vector3(targetVelocity.x, _rb.linearVelocity.y, targetVelocity.z);
+    }
+
+    // ROTATION --------------------
+    private void CheckRotation()
+    {
+        Vector3 fwd = Camera.main.transform.forward;
+        fwd.y = 0f;
+        fwd.Normalize();
+
+        Vector3 right = Camera.main.transform.right;
+        right.y = 0f;
+        right.Normalize();
+
+        _movingDirection = (fwd * _walkInput.y + right * _walkInput.x).normalized;
+
+        if (_movingDirection.sqrMagnitude > 0.01f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(_movingDirection);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.fixedDeltaTime);
+        }
     }
 
     // JUMP --------------------

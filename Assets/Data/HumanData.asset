@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: HumanData
   m_EditorClassIdentifier: Assembly-CSharp::HumanDataSO
   _life: 100
-  _walkSpeed: 100
-  _sprintSpeed: 200
-  _jumpForce: 10
-  _risingMultiplier: 100
-  _fallMultiplier: 10
+  _walkSpeed: 10
+  _sprintSpeed: 20
+  _jumpForce: 12
+  _risingMultiplier: 2.5
+  _fallMultiplier: 15
   _lowJumpMultiplier: 3

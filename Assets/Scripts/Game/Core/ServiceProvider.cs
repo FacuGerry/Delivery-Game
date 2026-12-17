@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(InputManager))]
 public class ServiceProvider : MonoBehaviour
 {
     public static ServiceProvider Instance;
@@ -21,6 +22,6 @@ public class ServiceProvider : MonoBehaviour
 
     private void StartServices()
     {
-        InputManager = gameObject.AddComponent<InputManager>();
+        InputManager = GetComponent<InputManager>();
     }
 }

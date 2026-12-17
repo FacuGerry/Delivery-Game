@@ -12,6 +12,7 @@ public class InputManager : MonoBehaviour
     public event Action<float> OnJumpEnd;
 
     public event Action<float> OnSprint;
+    public event Action<float> OnSprintEnd;
 
     public event Action<float> OnAccelerateStart;
     public event Action<float> OnAccelerate;
@@ -58,74 +59,74 @@ public class InputManager : MonoBehaviour
         _reset.action.Enable();
         _pause.action.Enable();
 
-        _look.action.started += (InputAction.CallbackContext context) => OnLook?.Invoke(context.ReadValue<Vector2>());
-        _look.action.performed += (InputAction.CallbackContext context) => OnLook?.Invoke(context.ReadValue<Vector2>());
-        _look.action.canceled += (InputAction.CallbackContext context) => OnLook?.Invoke(context.ReadValue<Vector2>());
+        _look.action.started += CaptureLook;
+        _look.action.performed += CaptureLook;
+        _look.action.canceled += CaptureLook;
 
-        _move.action.started += (InputAction.CallbackContext context) => OnMove?.Invoke(context.ReadValue<Vector2>());
-        _move.action.performed += (InputAction.CallbackContext context) => OnMove?.Invoke(context.ReadValue<Vector2>());
-        _move.action.canceled += (InputAction.CallbackContext context) => OnMove?.Invoke(context.ReadValue<Vector2>());
+        _move.action.started += CaptureMove;
+        _move.action.performed += CaptureMove;
+        _move.action.canceled += CaptureMove;
 
-        _jump.action.started += (InputAction.CallbackContext context) => OnJump?.Invoke(context.ReadValue<float>());
-        _jump.action.canceled += (InputAction.CallbackContext context) => OnJumpEnd?.Invoke(context.ReadValue<float>());
+        _jump.action.started += CaptureJump;
+        _jump.action.canceled += CaptureJumpEnd;
 
-        _sprint.action.started += (InputAction.CallbackContext context) => OnSprint?.Invoke(context.ReadValue<float>());
-        _sprint.action.canceled += (InputAction.CallbackContext context) => OnSprint?.Invoke(context.ReadValue<float>());
+        _sprint.action.started += CaptureSprint;
+        _sprint.action.canceled += CaptureSprintEnd;
 
-        _accelerate.action.started += (InputAction.CallbackContext context) => OnAccelerateStart?.Invoke(context.ReadValue<float>());
-        _accelerate.action.performed += (InputAction.CallbackContext context) => OnAccelerate?.Invoke(context.ReadValue<float>());
-        _accelerate.action.canceled += (InputAction.CallbackContext context) => OnAccelerate?.Invoke(context.ReadValue<float>());
+        _accelerate.action.started += CaptureAccelerateStart;
+        _accelerate.action.performed += CaptureAccelerate;
+        _accelerate.action.canceled += CaptureAccelerate;
 
-        _brake.action.started += (InputAction.CallbackContext context) => OnBrake?.Invoke(context.ReadValue<float>());
-        _brake.action.performed += (InputAction.CallbackContext context) => OnBrake?.Invoke(context.ReadValue<float>());
-        _brake.action.canceled += (InputAction.CallbackContext context) => OnBrake?.Invoke(context.ReadValue<float>());
+        _brake.action.started += CaptureBrake;
+        _brake.action.performed += CaptureBrake;
+        _brake.action.canceled += CaptureBrake;
 
-        _drift.action.started += (InputAction.CallbackContext context) => OnDrift?.Invoke(context.ReadValue<float>());
-        _drift.action.canceled += (InputAction.CallbackContext context) => OnDrift?.Invoke(context.ReadValue<float>());
+        _drift.action.started += CaptureDrift;
+        _drift.action.canceled += CaptureDrift;
 
-        _reverse.action.started += (InputAction.CallbackContext context) => OnReverseStart?.Invoke(context.ReadValue<float>());
-        _reverse.action.performed += (InputAction.CallbackContext context) => OnReverse?.Invoke(context.ReadValue<float>());
-        _reverse.action.canceled += (InputAction.CallbackContext context) => OnReverse?.Invoke(context.ReadValue<float>());
+        _reverse.action.started += CaptureReverseStart;
+        _reverse.action.performed += CaptureReverse;
+        _reverse.action.canceled += CaptureReverse;
 
-        _reset.action.started += (InputAction.CallbackContext context) => OnResetPressed?.Invoke(context.ReadValue<float>());
+        _reset.action.started += CaptureReset;
 
-        _pause.action.started += (InputAction.CallbackContext context) => OnPausePressed?.Invoke(context.ReadValue<float>());
+        _pause.action.started += CapturePause;
     }
 
     private void OnDisable()
     {
-        _look.action.started -= (InputAction.CallbackContext context) => OnLook?.Invoke(context.ReadValue<Vector2>());
-        _look.action.performed -= (InputAction.CallbackContext context) => OnLook?.Invoke(context.ReadValue<Vector2>());
-        _look.action.canceled -= (InputAction.CallbackContext context) => OnLook?.Invoke(context.ReadValue<Vector2>());
+        _look.action.started -= CaptureLook;
+        _look.action.performed -= CaptureLook;
+        _look.action.canceled -= CaptureLook;
 
-        _move.action.started -= (InputAction.CallbackContext context) => OnMove?.Invoke(context.ReadValue<Vector2>());
-        _move.action.performed -= (InputAction.CallbackContext context) => OnMove?.Invoke(context.ReadValue<Vector2>());
-        _move.action.canceled -= (InputAction.CallbackContext context) => OnMove?.Invoke(context.ReadValue<Vector2>());
+        _move.action.started -= CaptureMove;
+        _move.action.performed -= CaptureMove;
+        _move.action.canceled -= CaptureMove;
 
-        _jump.action.started -= (InputAction.CallbackContext context) => OnJump?.Invoke(context.ReadValue<float>());
-        _jump.action.canceled -= (InputAction.CallbackContext context) => OnJumpEnd?.Invoke(context.ReadValue<float>());
+        _jump.action.started -= CaptureJump;
+        _jump.action.canceled -= CaptureJumpEnd;
 
-        _sprint.action.started -= (InputAction.CallbackContext context) => OnSprint?.Invoke(context.ReadValue<float>());
-        _sprint.action.canceled -= (InputAction.CallbackContext context) => OnSprint?.Invoke(context.ReadValue<float>());
+        _sprint.action.started -= CaptureSprint;
+        _sprint.action.canceled -= CaptureSprintEnd;
 
-        _accelerate.action.started -= (InputAction.CallbackContext context) => OnAccelerateStart?.Invoke(context.ReadValue<float>());
-        _accelerate.action.performed -= (InputAction.CallbackContext context) => OnAccelerate?.Invoke(context.ReadValue<float>());
-        _accelerate.action.canceled -= (InputAction.CallbackContext context) => OnAccelerate?.Invoke(context.ReadValue<float>());
+        _accelerate.action.started -= CaptureAccelerateStart;
+        _accelerate.action.performed -= CaptureAccelerate;
+        _accelerate.action.canceled -= CaptureAccelerate;
 
-        _brake.action.started -= (InputAction.CallbackContext context) => OnBrake?.Invoke(context.ReadValue<float>());
-        _brake.action.performed -= (InputAction.CallbackContext context) => OnBrake?.Invoke(context.ReadValue<float>());
-        _brake.action.canceled -= (InputAction.CallbackContext context) => OnBrake?.Invoke(context.ReadValue<float>());
+        _brake.action.started -= CaptureBrake;
+        _brake.action.performed -= CaptureBrake;
+        _brake.action.canceled -= CaptureBrake;
 
-        _drift.action.started -= (InputAction.CallbackContext context) => OnDrift?.Invoke(context.ReadValue<float>());
-        _drift.action.canceled -= (InputAction.CallbackContext context) => OnDrift?.Invoke(context.ReadValue<float>());
+        _drift.action.started -= CaptureDrift;
+        _drift.action.canceled -= CaptureDrift;
 
-        _reverse.action.started -= (InputAction.CallbackContext context) => OnReverseStart?.Invoke(context.ReadValue<float>());
-        _reverse.action.performed -= (InputAction.CallbackContext context) => OnReverse?.Invoke(context.ReadValue<float>());
-        _reverse.action.canceled -= (InputAction.CallbackContext context) => OnReverse?.Invoke(context.ReadValue<float>());
+        _reverse.action.started -= CaptureReverseStart;
+        _reverse.action.performed -= CaptureReverse;
+        _reverse.action.canceled -= CaptureReverse;
 
-        _reset.action.started -= (InputAction.CallbackContext context) => OnResetPressed?.Invoke(context.ReadValue<float>());
+        _reset.action.started -= CaptureReset;
 
-        _pause.action.started -= (InputAction.CallbackContext context) => OnPausePressed?.Invoke(context.ReadValue<float>());
+        _pause.action.started -= CapturePause;
 
         _look.action.Disable();
         _move.action.Disable();
@@ -138,4 +139,35 @@ public class InputManager : MonoBehaviour
         _reset.action.Disable();
         _pause.action.Disable();
     }
+
+    private void CaptureLook(InputAction.CallbackContext context) => OnLook?.Invoke(context.ReadValue<Vector2>());
+
+    private void CaptureMove(InputAction.CallbackContext context) => OnMove?.Invoke(context.ReadValue<Vector2>());
+
+    private void CaptureJump(InputAction.CallbackContext context) => OnJump?.Invoke(context.ReadValue<float>());
+    private void CaptureJumpEnd(InputAction.CallbackContext context) => OnJumpEnd?.Invoke(context.ReadValue<float>());
+
+    private void CaptureSprint(InputAction.CallbackContext context) => OnSprint?.Invoke(context.ReadValue<float>());
+    private void CaptureSprintEnd(InputAction.CallbackContext context) => OnSprintEnd?.Invoke(context.ReadValue<float>());
+
+
+    private void CaptureAccelerateStart(InputAction.CallbackContext context) => OnAccelerateStart?.Invoke(context.ReadValue<float>());
+
+    private void CaptureAccelerate(InputAction.CallbackContext context) => OnAccelerate?.Invoke(context.ReadValue<float>());
+
+
+    private void CaptureBrake(InputAction.CallbackContext context) => OnBrake?.Invoke(context.ReadValue<float>());
+
+
+    private void CaptureDrift(InputAction.CallbackContext context) => OnDrift?.Invoke(context.ReadValue<float>());
+
+
+    private void CaptureReverseStart(InputAction.CallbackContext context) => OnReverseStart?.Invoke(context.ReadValue<float>());
+    private void CaptureReverse(InputAction.CallbackContext context) => OnReverse?.Invoke(context.ReadValue<float>());
+
+
+    private void CaptureReset(InputAction.CallbackContext context) => OnResetPressed?.Invoke(context.ReadValue<float>());
+
+
+    private void CapturePause(InputAction.CallbackContext context) => OnPausePressed?.Invoke(context.ReadValue<float>());
 }
