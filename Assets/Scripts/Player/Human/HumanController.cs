@@ -30,6 +30,11 @@ public class HumanController : MonoBehaviour
         _rb = GetComponent<Rigidbody>();
     }
 
+    private void OnEnable()
+    {
+        _checkColl.OnGroundedUpdated += UpdateJump;
+    }
+
     private void Start()
     {
         if (ServiceProvider.Instance)
@@ -37,11 +42,6 @@ public class HumanController : MonoBehaviour
             _inputMng = ServiceProvider.Instance.InputManager;
             CaptureInput(true);
         }
-    }
-
-    private void OnEnable()
-    {
-        _checkColl.OnGroundedUpdated += UpdateJump;
     }
 
     private void FixedUpdate()

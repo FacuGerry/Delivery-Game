@@ -6,6 +6,7 @@ public class ServiceProvider : MonoBehaviour
     public static ServiceProvider Instance;
 
     public InputManager InputManager { get; private set; }
+    public CurrentSceneControlables CurrentSceneControlables { get; private set; }
 
     private void Awake()
     {
@@ -23,5 +24,6 @@ public class ServiceProvider : MonoBehaviour
     private void StartServices()
     {
         InputManager = GetComponent<InputManager>();
+        CurrentSceneControlables = gameObject.AddComponent<CurrentSceneControlables>();
     }
 }
